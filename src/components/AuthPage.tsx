@@ -23,7 +23,7 @@ export function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] p-4">
-      <Card className="w-full max-w-sm shadow-lg">
+      <Card className="w-full shadow-lg" style={{ maxWidth: "650px" }}>
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">
             {isLogin ? "Welcome back" : "Create an account"}
@@ -72,7 +72,7 @@ export function AuthPage() {
               />
             </div>
 
-            <Button type="submit" className="w-full mt-4 bg-gradient-to-r from-pink-400 to-orange-400 hover:from-pink-500 hover:to-orange-500 text-white">
+            <Button type="submit" className="w-full bg-gradient-to-r from-pink-400 to-orange-400 hover:from-pink-500 hover:to-orange-500 text-white" style={{ marginTop: "1.5rem" }}>
               {isLogin ? "Sign In" : "Sign Up"}
             </Button>
           </form>
