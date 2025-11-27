@@ -66,7 +66,7 @@ interface AppContextType {
   setActiveAlbumId: (id: string) => void;
 
   // Photo Actions
-  addPhoto: (albumId: string, photo: Omit<Photo, 'id' | 'timestamp' | 'likedBy' | 'savedBy' | 'comments'>) => void;
+  addPhoto: (albumId: string, photo: Omit<Photo, 'id' | 'timestamp' | 'likedBy' | 'savedBy' | 'comments' | 'albumId'>) => void;
   toggleLike: (photoId: string) => void;
   toggleSave: (photoId: string) => void;
   addComment: (photoId: string, content: string) => void;
@@ -260,8 +260,26 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
      toast.success("Album updated");
   };
 
-  const addPhoto = (albumId: string, photoData: any) => {
-      // Implementation for adding photo (not strictly requested but good to have structure)
+  const addPhoto = (albumId: string, photoData: Omit<Photo, 'id' | 'timestamp' | 'likedBy' | 'savedBy' | 'comments' | 'albumId'>) => {
+    if (!user) return;
+    
+    const newPhoto: Photo = {
+      id: Date.now().toString(),
+      ...photoData,
+      timestamp: "Just now",
+      likedBy: [],
+      savedBy: [],
+      comments: [],
+      albumId
+    };
+
+    setAlbums(albums.map(album => {
+      if (album.id === albumId) {
+        return { ...album, photos: [newPhoto, ...album.photos] };
+      }
+      return album;
+    }));
+    toast.success("Photo uploaded successfully!");
   };
 
   const toggleLike = (photoId: string) => {
