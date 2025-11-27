@@ -1,7 +1,8 @@
-import { PhotoCard, PhotoData } from "./PhotoCard";
+import { PhotoCard } from "./PhotoCard";
+import { Photo } from "../context/AppContext";
 
 interface PhotoFeedProps {
-  photos: PhotoData[];
+  photos: Photo[];
 }
 
 export function PhotoFeed({ photos }: PhotoFeedProps) {

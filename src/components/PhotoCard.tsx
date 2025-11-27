@@ -9,45 +9,28 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "./ui/hover-card";
-
-interface Comment {
-  id: string;
-  author: string;
-  authorAvatar: string;
-  content: string;
-  timestamp: string;
-}
-
-export interface PhotoData {
-  id: string;
-  imageUrl: string;
-  uploader: {
-    name: string;
-    avatar: string;
-  };
-  timestamp: string;
-  likes: string[];
-  saved: boolean;
-  comments: Comment[];
-}
+import { Photo, useAppContext } from "../context/AppContext";
 
 interface PhotoCardProps {
-  photo: PhotoData;
+  photo: Photo;
 }
 
 export function PhotoCard({ photo }: PhotoCardProps) {
-  const [isLiked, setIsLiked] = useState(photo.likes.includes("You"));
-  const [isSaved, setIsSaved] = useState(photo.saved);
+  const { user, toggleLike, toggleSave } = useAppContext();
   const [showComments, setShowComments] = useState(false);
-  const [likeCount, setLikeCount] = useState(photo.likes.length);
+
+  if (!user) return null;
+
+  const isLiked = photo.likedBy.includes(user.username);
+  const isSaved = photo.savedBy.includes(user.username);
+  const likeCount = photo.likedBy.length;
 
   const handleLike = () => {
-    if (isLiked) {
-      setLikeCount(likeCount - 1);
-    } else {
-      setLikeCount(likeCount + 1);
-    }
-    setIsLiked(!isLiked);
+    toggleLike(photo.id);
+  };
+
+  const handleSave = () => {
+    toggleSave(photo.id);
   };
 
   return (
@@ -86,12 +69,12 @@ export function PhotoCard({ photo }: PhotoCardProps) {
             {likeCount > 0 && (
               <HoverCardContent className="w-auto p-3">
                 <div className="space-y-1">
-                  {photo.likes.slice(0, 5).map((name, index) => (
+                  {photo.likedBy.slice(0, 5).map((name, index) => (
                     <p key={index} className="text-sm text-gray-700">{name}</p>
                   ))}
-                  {photo.likes.length > 5 && (
+                  {photo.likedBy.length > 5 && (
                     <p className="text-sm text-gray-400">
-                      and {photo.likes.length - 5} more
+                      and {photo.likedBy.length - 5} more
                     </p>
                   )}
                 </div>
@@ -102,7 +85,7 @@ export function PhotoCard({ photo }: PhotoCardProps) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setIsSaved(!isSaved)}
+            onClick={handleSave}
             className={`gap-2 ${isSaved ? "text-pink-600" : "text-gray-600"} hover:text-pink-600`}
           >
             <Bookmark className={`w-5 h-5 ${isSaved ? "fill-pink-600" : ""}`} />
