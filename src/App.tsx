@@ -9,7 +9,7 @@ import { AuthPage } from "./components/AuthPage";
 import { ProfilePage } from "./components/ProfilePage";
 
 function AppContent() {
-  const { user, currentView, getPhotosForFeed, getUserAlbums } = useAppContext();
+  const { user, currentView, getPhotosForFeed, getUserAlbums, t } = useAppContext();
   const [activeTab, setActiveTab] = useState("all");
 
   // If not logged in, show Auth Page
@@ -30,7 +30,7 @@ function AppContent() {
 
   // Main App View
   const filteredPhotos = getPhotosForFeed(activeTab as 'all' | 'saved' | 'liked');
-  
+
   // Calculate counts dynamically based on all user accessible photos
   const allUserPhotos = getUserAlbums().flatMap(a => a.photos);
   const savedCount = allUserPhotos.filter(p => p.savedBy.includes(user.username)).length;
@@ -39,11 +39,11 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-[#FAF9F6]">
       <TopNav />
-      
+
       <main className="max-w-7xl mx-auto px-6 py-8">
         <AlbumOverview />
-        
-        <FilterTabs 
+
+        <FilterTabs
           activeTab={activeTab}
           onTabChange={setActiveTab}
           savedCount={savedCount}
@@ -55,19 +55,19 @@ function AppContent() {
         ) : (
           <div className="text-center py-16">
             <div className="text-gray-400 mb-2">
-              {activeTab === "saved" && "还没有收藏的照片"}
-              {activeTab === "liked" && "还没有点赞的照片"}
-              {activeTab === "all" && "该相册还没有照片"}
+              {activeTab === "saved" && t('noSaved')}
+              {activeTab === "liked" && t('noLiked')}
+              {activeTab === "all" && t('noPhotos')}
             </div>
             <p className="text-gray-500 text-sm">
-              {activeTab === "saved" && "在照片上点击书签图标来收藏照片"}
-              {activeTab === "liked" && "在照片上点击点赞图标来点赞照片"}
-              {activeTab === "all" && "上传照片或加入其他相册"}
+              {activeTab === "saved" && t('clickBookmark')}
+              {activeTab === "liked" && t('clickHeart')}
+              {activeTab === "all" && t('uploadOrJoin')}
             </p>
           </div>
         )}
       </main>
-      
+
       <Toaster position="top-center" />
     </div>
   );

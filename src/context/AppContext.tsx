@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { toast } from 'sonner';
+import { translations, Language, TranslationKey } from '../constants/translations';
 
 // --- Types ---
 
@@ -48,15 +49,23 @@ interface AppContextType {
   // State
   user: User | null;
   currentView: ViewState;
+  // Settings
+  language: Language;
+  isElderlyMode: boolean;
   albums: Album[];
   activeAlbumId: string | null; // For the 'app' view, which album is selected. null means 'all' or none? Actually requirement says "Click All Photos: Show selected group". So we need a selected group.
-  
+
   // Actions
   login: (usernameOrEmail: string, password: string) => boolean;
   register: (username: string, email: string, password: string) => boolean;
   logout: () => void;
   setView: (view: ViewState) => void;
-  
+
+  // Settings Actions
+  toggleLanguage: () => void;
+  toggleElderlyMode: () => void;
+  t: (key: TranslationKey) => string;
+
   // Album Actions
   createAlbum: (name: string, key?: string) => void;
   joinAlbum: (key: string) => void;
@@ -70,7 +79,7 @@ interface AppContextType {
   toggleLike: (photoId: string) => void;
   toggleSave: (photoId: string) => void;
   addComment: (photoId: string, content: string) => void;
-  
+
   // Helpers
   getUserAlbums: () => Album[]; // Albums user is part of
   getPhotosForFeed: (filter: 'all' | 'saved' | 'liked') => Photo[];
@@ -114,7 +123,7 @@ const INITIAL_ALBUMS: Album[] = [
     creator: "Michael",
     members: ["currentuser", "Michael"],
     photos: [
-       {
+      {
         id: "p2",
         imageUrl: "https://images.unsplash.com/photo-1528543606781-2f6e6857f318?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0cmF2ZWwlMjBhZHZlbnR1cmV8ZW58MXx8fHwxNzYzMDIyMTkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
         uploader: { name: "Michael", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=michael" },
@@ -136,6 +145,46 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [currentView, setCurrentView] = useState<ViewState>('auth');
   const [albums, setAlbums] = useState<Album[]>(INITIAL_ALBUMS);
   const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);
+
+  // Settings State
+  const [language, setLanguage] = useState<Language>('zh'); // Default to Chinese as requested by user context (Chinese user path)
+  const [isElderlyMode, setIsElderlyMode] = useState<boolean>(false);
+
+  // Load settings from localStorage
+  useEffect(() => {
+    const savedLang = localStorage.getItem('app_language') as Language;
+    if (savedLang) setLanguage(savedLang);
+
+    const savedMode = localStorage.getItem('app_elderly_mode');
+    if (savedMode === 'true') setIsElderlyMode(true);
+  }, []);
+
+  // Apply Elderly Mode class
+  useEffect(() => {
+    if (isElderlyMode) {
+      document.documentElement.classList.add('elderly-mode');
+    } else {
+      document.documentElement.classList.remove('elderly-mode');
+    }
+    localStorage.setItem('app_elderly_mode', String(isElderlyMode));
+  }, [isElderlyMode]);
+
+  // Save Language
+  useEffect(() => {
+    localStorage.setItem('app_language', language);
+  }, [language]);
+
+  const toggleLanguage = () => {
+    setLanguage(prev => prev === 'en' ? 'zh' : 'en');
+  };
+
+  const toggleElderlyMode = () => {
+    setIsElderlyMode(prev => !prev);
+  };
+
+  const t = (key: TranslationKey): string => {
+    return translations[language][key] || key;
+  };
 
   // Set initial active album if user logs in and has albums
   useEffect(() => {
@@ -219,7 +268,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       toast.info("You are already a member of this album");
       return;
     }
-    
+
     const updatedAlbums = albums.map(a => {
       if (a.id === album.id) {
         return { ...a, members: [...a.members, user.username] };
@@ -242,7 +291,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     toast.success("Left album");
     // If active album was this one, switch to another
     if (activeAlbumId === albumId) {
-        setActiveAlbumId(null);
+      setActiveAlbumId(null);
     }
   };
 
@@ -253,16 +302,16 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   };
 
   const updateAlbum = (albumId: string, name: string, key: string) => {
-     setAlbums(albums.map(a => {
-         if (a.id === albumId) return { ...a, name, key };
-         return a;
-     }));
-     toast.success("Album updated");
+    setAlbums(albums.map(a => {
+      if (a.id === albumId) return { ...a, name, key };
+      return a;
+    }));
+    toast.success("Album updated");
   };
 
   const addPhoto = (albumId: string, photoData: Omit<Photo, 'id' | 'timestamp' | 'likedBy' | 'savedBy' | 'comments' | 'albumId'>) => {
     if (!user) return;
-    
+
     const newPhoto: Photo = {
       id: Date.now().toString(),
       ...photoData,
@@ -291,7 +340,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
           const isLiked = photo.likedBy.includes(user.username);
           return {
             ...photo,
-            likedBy: isLiked 
+            likedBy: isLiked
               ? photo.likedBy.filter(u => u !== user.username)
               : [...photo.likedBy, user.username]
           };
@@ -310,7 +359,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
           const isSaved = photo.savedBy.includes(user.username);
           return {
             ...photo,
-            savedBy: isSaved 
+            savedBy: isSaved
               ? photo.savedBy.filter(u => u !== user.username)
               : [...photo.savedBy, user.username]
           };
@@ -347,12 +396,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
 
   const getPhotosForFeed = (filter: 'all' | 'saved' | 'liked') => {
     if (!user) return [];
-    
+
     // Gather all photos the user has access to (from their albums)
     const userAlbums = getUserAlbums();
     let allPhotos: Photo[] = [];
     userAlbums.forEach(a => {
-        allPhotos = [...allPhotos, ...a.photos];
+      allPhotos = [...allPhotos, ...a.photos];
     });
 
     if (filter === 'saved') {
@@ -361,13 +410,13 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     if (filter === 'liked') {
       return allPhotos.filter(p => p.likedBy.includes(user.username));
     }
-    
+
     // For 'all', we only show photos from the ACTIVE album
     if (activeAlbumId) {
-        const activeAlbum = albums.find(a => a.id === activeAlbumId);
-        return activeAlbum ? activeAlbum.photos : [];
+      const activeAlbum = albums.find(a => a.id === activeAlbumId);
+      return activeAlbum ? activeAlbum.photos : [];
     }
-    
+
     // If no active album selected, maybe show nothing or all? 
     // Requirement: "Click All Photos: Show selected group photos"
     return [];
@@ -379,7 +428,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       login, register, logout, setView,
       createAlbum, joinAlbum, leaveAlbum, deleteAlbum, updateAlbum, setActiveAlbumId,
       addPhoto, toggleLike, toggleSave, addComment,
-      getUserAlbums, getPhotosForFeed
+      getUserAlbums, getPhotosForFeed,
+      language, isElderlyMode, toggleLanguage, toggleElderlyMode, t
     }}>
       {children}
     </AppContext.Provider>

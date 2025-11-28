@@ -11,7 +11,7 @@ interface CommentSectionProps {
 }
 
 export function CommentSection({ photoId, comments }: CommentSectionProps) {
-  const { addComment } = useAppContext();
+  const { addComment, t } = useAppContext();
   const [commentText, setCommentText] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -46,7 +46,7 @@ export function CommentSection({ photoId, comments }: CommentSectionProps) {
         <Input
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
-          placeholder="Say something…"
+          placeholder={t('saySomething')}
           className="flex-1 rounded-full bg-gray-100 border-0"
         />
         <Button

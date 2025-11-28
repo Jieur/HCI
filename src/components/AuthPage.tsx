@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useAppContext } from "../context/AppContext";
 
 export function AuthPage() {
-  const { login, register } = useAppContext();
+  const { login, register, t } = useAppContext();
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -26,65 +26,65 @@ export function AuthPage() {
       <Card className="w-full shadow-lg" style={{ maxWidth: "650px" }}>
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">
-            {isLogin ? "Welcome back" : "Create an account"}
+            {isLogin ? t('welcomeBack') : t('createAccount')}
           </CardTitle>
           <CardDescription className="text-center">
-            {isLogin 
-              ? "Enter your credentials to access your albums" 
-              : "Enter your email below to create your account"}
+            {isLogin
+              ? t('enterCredentials')
+              : t('enterEmail')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input 
-                id="username" 
-                placeholder="johndoe" 
+              <Label htmlFor="username">{t('username')}</Label>
+              <Input
+                id="username"
+                placeholder="johndoe"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                required 
+                required
               />
             </div>
-            
+
             {!isLogin && (
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="m@example.com" 
+                <Label htmlFor="email">{t('email')}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  required 
+                  required
                 />
               </div>
             )}
-            
+
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input 
-                id="password" 
-                type="password" 
+              <Label htmlFor="password">{t('password')}</Label>
+              <Input
+                id="password"
+                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required 
+                required
               />
             </div>
 
             <Button type="submit" className="w-full bg-gradient-to-r from-pink-400 to-orange-400 hover:from-pink-500 hover:to-orange-500 text-white" style={{ marginTop: "1.5rem" }}>
-              {isLogin ? "Sign In" : "Sign Up"}
+              {isLogin ? t('signIn') : t('signUp')}
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-2">
           <div className="text-sm text-center text-gray-500">
-            {isLogin ? "First time here?" : "Already have an account?"}
-            <button 
+            {isLogin ? t('firstTime') : t('alreadyHaveAccount')}
+            <button
               onClick={() => setIsLogin(!isLogin)}
               className="ml-1 text-orange-500 hover:underline font-medium focus:outline-none"
             >
-              {isLogin ? "Create an account" : "Sign in"}
+              {isLogin ? t('createAccount') : t('signIn')}
             </button>
           </div>
         </CardFooter>

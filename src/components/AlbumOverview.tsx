@@ -22,22 +22,22 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
 export function AlbumOverview() {
-  const { getUserAlbums, createAlbum, joinAlbum, activeAlbumId, setActiveAlbumId, addPhoto, user } = useAppContext();
+  const { getUserAlbums, createAlbum, joinAlbum, activeAlbumId, setActiveAlbumId, addPhoto, user, t } = useAppContext();
   const [isExpanded, setIsExpanded] = useState(true);
-  
+
   // Dialog states
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isJoinOpen, setIsJoinOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  
+
   // Form states
   const [newAlbumName, setNewAlbumName] = useState("");
   const [newAlbumKey, setNewAlbumKey] = useState("");
   const [joinKey, setJoinKey] = useState("");
 
   const userAlbums = getUserAlbums();
-  const displayedAlbums = isExpanded ? userAlbums : userAlbums.slice(0, 4); 
-  
+  const displayedAlbums = isExpanded ? userAlbums : userAlbums.slice(0, 4);
+
   const visibleAlbums = isExpanded ? userAlbums : userAlbums.slice(0, 4);
 
   const handleCreate = () => {
@@ -74,24 +74,24 @@ export function AlbumOverview() {
 
   const processFile = (file: File | undefined) => {
     if (!file) return;
-    
+
     if (!activeAlbumId) {
-        toast.error("Please select an album first.");
-        return;
+      toast.error("Please select an album first.");
+      return;
     }
 
     const reader = new FileReader();
     reader.onload = (event) => {
-        if (event.target?.result) {
-            addPhoto(activeAlbumId, {
-                imageUrl: event.target.result as string,
-                uploader: {
-                    name: user?.username || "Unknown",
-                    avatar: user?.avatar || ""
-                }
-            });
-            setIsUploadOpen(false);
-        }
+      if (event.target?.result) {
+        addPhoto(activeAlbumId, {
+          imageUrl: event.target.result as string,
+          uploader: {
+            name: user?.username || "Unknown",
+            avatar: user?.avatar || ""
+          }
+        });
+        setIsUploadOpen(false);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -99,28 +99,28 @@ export function AlbumOverview() {
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-gray-800 font-semibold">My Albums</h2>
-        
+        <h2 className="text-gray-800 font-semibold">{t('albumOverview')}</h2>
+
         <div className="flex gap-2">
           {/* New Image Button & Dialog */}
           <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
             <DialogTrigger asChild>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="rounded-full h-8 px-3 text-xs gap-1 border-dashed border-orange-300 text-orange-600 hover:bg-orange-50 hover:text-orange-700"
               >
                 <ImageIcon className="w-3 h-3" />
-                New Image
+                {t('uploadPhoto')}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Upload Photo</DialogTitle>
+                <DialogTitle>{t('uploadPhoto')}</DialogTitle>
                 <DialogDescription>Drag and drop an image or click to select to upload to the current album.</DialogDescription>
               </DialogHeader>
               <div className="flex items-center justify-center w-full">
-                <label 
-                  htmlFor="dropzone-file" 
+                <label
+                  htmlFor="dropzone-file"
                   className="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
                   onDragOver={handleDragOver}
                   onDrop={handleDrop}
@@ -141,19 +141,19 @@ export function AlbumOverview() {
             <DropdownMenuTrigger asChild>
               <Button className="bg-gradient-to-r from-pink-400 to-orange-400 hover:from-pink-500 hover:to-orange-500 text-white rounded-full h-8 px-3 text-xs">
                 <Plus className="w-3 h-3 mr-1" />
-                New Album
+                {t('createAlbum')}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onSelect={() => setTimeout(() => setIsCreateOpen(true), 100)}
               >
-                Create a New Album
+                {t('createAlbum')}
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onSelect={() => setTimeout(() => setIsJoinOpen(true), 100)}
               >
-                Join a New Album
+                {t('joinAlbum')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -164,32 +164,32 @@ export function AlbumOverview() {
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create New Album</DialogTitle>
+            <DialogTitle>{t('createAlbum')}</DialogTitle>
             <DialogDescription>Create a shared space for your photos.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Album Name</Label>
-              <Input 
-                id="name" 
-                value={newAlbumName} 
+              <Label htmlFor="name">{t('name')}</Label>
+              <Input
+                id="name"
+                value={newAlbumName}
                 onChange={(e) => setNewAlbumName(e.target.value)}
                 placeholder="e.g. Summer Vacation"
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="key">Access Key (Optional)</Label>
-              <Input 
-                id="key" 
-                value={newAlbumKey} 
+              <Label htmlFor="key">{t('key')} (Optional)</Label>
+              <Input
+                id="key"
+                value={newAlbumKey}
                 onChange={(e) => setNewAlbumKey(e.target.value)}
                 placeholder="Leave empty for random 8-digit key"
               />
             </div>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate}>Create Album</Button>
+            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>{t('cancel')}</Button>
+            <Button onClick={handleCreate}>{t('createAlbum')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -198,22 +198,22 @@ export function AlbumOverview() {
       <Dialog open={isJoinOpen} onOpenChange={setIsJoinOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Join Album</DialogTitle>
+            <DialogTitle>{t('joinAlbum')}</DialogTitle>
             <DialogDescription>Enter the access key to join an existing album.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="join-key">Access Key</Label>
-              <Input 
-                id="join-key" 
-                value={joinKey} 
+              <Label htmlFor="join-key">{t('key')}</Label>
+              <Input
+                id="join-key"
+                value={joinKey}
                 onChange={(e) => setJoinKey(e.target.value)}
                 placeholder="Enter 8-digit key"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleJoin}>Join Album</Button>
+            <Button onClick={handleJoin}>{t('joinAlbum')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -223,9 +223,8 @@ export function AlbumOverview() {
           <div
             key={album.id}
             onClick={() => setActiveAlbumId(album.id)}
-            className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
-              activeAlbumId === album.id ? "bg-orange-50 border border-orange-100" : "hover:bg-gray-50"
-            }`}
+            className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${activeAlbumId === album.id ? "bg-orange-50 border border-orange-100" : "hover:bg-gray-50"
+              }`}
           >
             <FolderOpen className={`w-5 h-5 ${activeAlbumId === album.id ? "text-orange-500" : "text-gray-400"}`} />
             <span className={`flex-1 ${activeAlbumId === album.id ? "text-orange-700 font-medium" : "text-gray-700"}`}>
@@ -238,28 +237,32 @@ export function AlbumOverview() {
         ))}
       </div>
 
-      {userAlbums.length > 4 && (
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mt-3 mx-auto"
-        >
-          {isExpanded ? (
-            <>
-              <ChevronDown className="w-4 h-4" /> Show Less
-            </>
-          ) : (
-            <>
-              <ChevronRight className="w-4 h-4" /> Show More ({userAlbums.length - 4})
-            </>
-          )}
-        </button>
-      )}
-      
-      {userAlbums.length === 0 && (
-        <div className="text-center py-4 text-gray-400 text-sm">
-          No albums yet. Create or join one!
-        </div>
-      )}
-    </div>
+      {
+        userAlbums.length > 4 && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mt-3 mx-auto"
+          >
+            {isExpanded ? (
+              <>
+                <ChevronDown className="w-4 h-4" /> Show Less
+              </>
+            ) : (
+              <>
+                <ChevronRight className="w-4 h-4" /> Show More ({userAlbums.length - 4})
+              </>
+            )}
+          </button>
+        )
+      }
+
+      {
+        userAlbums.length === 0 && (
+          <div className="text-center py-4 text-gray-400 text-sm">
+            No albums yet. Create or join one!
+          </div>
+        )
+      }
+    </div >
   );
 }

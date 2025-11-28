@@ -16,7 +16,7 @@ interface PhotoCardProps {
 }
 
 export function PhotoCard({ photo }: PhotoCardProps) {
-  const { user, toggleLike, toggleSave } = useAppContext();
+  const { user, toggleLike, toggleSave, t } = useAppContext();
   const [showComments, setShowComments] = useState(false);
 
   if (!user) return null;
@@ -74,7 +74,7 @@ export function PhotoCard({ photo }: PhotoCardProps) {
                   ))}
                   {photo.likedBy.length > 5 && (
                     <p className="text-sm text-gray-400">
-                      and {photo.likedBy.length - 5} more
+                      {t('andMore').replace('{count}', (photo.likedBy.length - 5).toString())}
                     </p>
                   )}
                 </div>
